@@ -138,40 +138,37 @@
     .modal .hd{padding:14px 16px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px}
     .modal .bd{padding:14px 16px}
   
-/* ===== Mobile improvements (v5) ===== */
+/* ===== Mobile table scroll fix (v6) ===== */
 .tableWrap{
   width:100%;
+  overflow-x: scroll !important;
+  overflow-y: hidden !important;
+  -webkit-overflow-scrolling: touch;
+  border-radius: 16px;
+  border: 1px solid rgba(255,255,255,.08);
+}
+.tableWrap::-webkit-scrollbar{height:10px}
+.tableWrap table{
+  min-width: 920px; /* force horizontal overflow */
+}
+/* If a table isn't wrapped, still allow horizontal scroll */
+.card table{
+  display:block;
   overflow-x:auto;
   -webkit-overflow-scrolling:touch;
-  border-radius: 16px;
+  white-space: nowrap;
 }
-.tableWrap table{min-width: 720px;}
-/* Make header nav usable on small screens */
+.card thead, .card tbody, .card tr{display:table; width:100%; table-layout:fixed;}
+/* Make header nav scrollable on mobile */
 .nav{
-  gap:6px !important;
+  overflow-x:auto;
+  -webkit-overflow-scrolling:touch;
+  padding-bottom:6px;
 }
-.nav .btn{
-  padding:10px 12px !important;
-  font-size:14px !important;
-  border-radius: 14px !important;
-}
-/* Reduce truncation and improve touch targets */
 @media (max-width: 520px){
-  .wrap{padding:12px 12px !important;}
-  main{padding:12px !important;}
-  .topbar{gap:10px !important; align-items:flex-start !important;}
-  .nav{justify-content:flex-start !important;}
-  .pill{display:none !important;}
   .kpis{grid-template-columns: repeat(2, 1fr) !important;}
   th, td{padding:12px 12px !important; font-size:14px !important;}
-  th{font-size:12px !important;}
-  .modal{width:100% !important; border-radius:18px !important;}
-  .modal .bd{max-height:70vh; overflow:auto;}
-  input, select, textarea{
-    padding:12px 12px !important;
-    font-size:16px !important; /* prevents iOS zoom */
-    border-radius:14px !important;
-  }
+  input, select, textarea{font-size:16px !important;}
 }
 
 </style>
@@ -1158,5 +1155,26 @@ $("restoreFile").addEventListener("change", async (ev)=>{
 render();
 showView("dash");
 </script>
+
+<script>
+// v6: ensure all tables are horizontally scrollable on iPhone (even in standalone mode)
+(function(){
+  function wrapTables(){
+    document.querySelectorAll("table").forEach(function(t){
+      if(t.closest(".tableWrap")) return;
+      var w = document.createElement("div");
+      w.className = "tableWrap";
+      t.parentNode.insertBefore(w, t);
+      w.appendChild(t);
+    });
+  }
+  if(document.readyState === "loading"){
+    document.addEventListener("DOMContentLoaded", wrapTables);
+  } else {
+    wrapTables();
+  }
+})();
+</script>
 </body>
+
 </html>
