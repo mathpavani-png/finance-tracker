@@ -137,7 +137,44 @@
     .modal{width:min(820px, 100%); background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03)); border:1px solid var(--line); border-radius: 22px; box-shadow: 0 25px 60px rgba(0,0,0,.5); overflow:hidden}
     .modal .hd{padding:14px 16px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px}
     .modal .bd{padding:14px 16px}
-  </style>
+  
+/* ===== Mobile improvements (v5) ===== */
+.tableWrap{
+  width:100%;
+  overflow-x:auto;
+  -webkit-overflow-scrolling:touch;
+  border-radius: 16px;
+}
+.tableWrap table{min-width: 720px;}
+/* Make header nav usable on small screens */
+.nav{
+  gap:6px !important;
+}
+.nav .btn{
+  padding:10px 12px !important;
+  font-size:14px !important;
+  border-radius: 14px !important;
+}
+/* Reduce truncation and improve touch targets */
+@media (max-width: 520px){
+  .wrap{padding:12px 12px !important;}
+  main{padding:12px !important;}
+  .topbar{gap:10px !important; align-items:flex-start !important;}
+  .nav{justify-content:flex-start !important;}
+  .pill{display:none !important;}
+  .kpis{grid-template-columns: repeat(2, 1fr) !important;}
+  th, td{padding:12px 12px !important; font-size:14px !important;}
+  th{font-size:12px !important;}
+  .modal{width:100% !important; border-radius:18px !important;}
+  .modal .bd{max-height:70vh; overflow:auto;}
+  input, select, textarea{
+    padding:12px 12px !important;
+    font-size:16px !important; /* prevents iOS zoom */
+    border-radius:14px !important;
+  }
+}
+
+</style>
 </head>
 <body>
 <header>
