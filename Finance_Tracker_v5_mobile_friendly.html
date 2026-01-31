@@ -1,0 +1,1162 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Finance Tracker — Matheus (v3)</title>
+  <style>
+    :root{
+      --bg:#0b1220;
+      --panel:#0f1a2e;
+      --text:#e9eef7;
+      --muted:#a9b4c7;
+      --line:rgba(255,255,255,.08);
+      --accent:#7c5cff;
+      --good:#22c55e;
+      --warn:#f59e0b;
+      --bad:#ef4444;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius: 18px;
+      --font: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family:var(--font); background:
+      radial-gradient(1200px 600px at 10% -10%, rgba(124,92,255,.35), transparent 60%),
+      radial-gradient(900px 500px at 100% 0%, rgba(34,197,94,.18), transparent 60%),
+      var(--bg);
+      color:var(--text);
+    }
+    header{
+      position:sticky; top:0; z-index:10;
+      background: rgba(11,18,32,.75);
+      backdrop-filter: blur(10px);
+      border-bottom:1px solid var(--line);
+    }
+    .wrap{max-width:1200px; margin:0 auto; padding:16px 18px}
+    .topbar{display:flex; gap:14px; align-items:center; justify-content:space-between}
+    .brand{display:flex; gap:10px; align-items:center; font-weight:800; letter-spacing:.2px}
+    .dot{width:12px; height:12px; border-radius:50%; background: var(--accent); box-shadow:0 0 0 6px rgba(124,92,255,.15)}
+    .nav{display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:flex-end}
+    .btn{
+      border:1px solid var(--line);
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+      color:var(--text);
+      padding:8px 10px;
+      border-radius:12px;
+      cursor:pointer;
+      transition:.15s ease;
+      font-weight:700;
+      font-size:13px;
+    }
+    .btn:hover{transform:translateY(-1px); border-color: rgba(124,92,255,.45)}
+    .btn.primary{background: rgba(124,92,255,.18); border-color: rgba(124,92,255,.35)}
+    .btn.danger{background: rgba(239,68,68,.14); border-color: rgba(239,68,68,.35)}
+    .pill{
+      font-size:12px; font-weight:800; color:var(--muted);
+      border:1px solid var(--line); padding:6px 10px; border-radius:999px;
+      background: rgba(255,255,255,.03); display:flex; align-items:center; gap:8px;
+    }
+    main{padding:18px}
+    .grid{display:grid; gap:14px; grid-template-columns: repeat(12, 1fr); max-width:1200px; margin:0 auto}
+    .card{
+      grid-column: span 12;
+      background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .card .hd{
+      padding:14px 16px;
+      display:flex; gap:10px; align-items:center; justify-content:space-between;
+      border-bottom:1px solid var(--line);
+      background: rgba(255,255,255,.02);
+      flex-wrap:wrap;
+    }
+    .card .bd{padding:14px 16px}
+    h2{margin:0; font-size:14px; letter-spacing:.2px}
+    .muted{color:var(--muted)}
+    .kpis{display:grid; gap:12px; grid-template-columns: repeat(4, 1fr)}
+    .kpi{border:1px solid var(--line); border-radius:16px; background: rgba(255,255,255,.03); padding:12px}
+    .kpi .label{font-size:12px; color:var(--muted); font-weight:800}
+    .kpi .val{font-size:20px; font-weight:900; margin-top:6px}
+    .row{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+    label{font-size:12px; font-weight:800; color:var(--muted)}
+    input, select, textarea{
+      width:100%;
+      padding:10px 11px;
+      border-radius: 12px;
+      border:1px solid var(--line);
+      background: rgba(15,26,46,.9);
+      color: var(--text);
+      outline:none;
+      font-family: var(--font);
+    }
+    textarea{min-height:90px; resize:vertical}
+    .form{display:grid; gap:10px; grid-template-columns: repeat(12, 1fr)}
+    .col-3{grid-column: span 3}
+    .col-4{grid-column: span 4}
+    .col-6{grid-column: span 6}
+    .col-8{grid-column: span 8}
+    .col-12{grid-column: span 12}
+    table{
+      width:100%;
+      border-collapse:separate;
+      border-spacing:0;
+      overflow:hidden;
+      border:1px solid var(--line);
+      border-radius: 16px;
+      background: rgba(255,255,255,.02);
+    }
+    th, td{ text-align:left; padding:10px 12px; border-bottom:1px solid var(--line); font-size:13px; vertical-align:top }
+    th{color:var(--muted); font-size:12px; letter-spacing:.2px}
+    tr:hover td{background: rgba(124,92,255,.06)}
+    .tag{
+      display:inline-block; padding:4px 8px; border-radius:999px;
+      border:1px solid var(--line); font-size:12px; font-weight:900;
+      background: rgba(255,255,255,.03);
+      white-space:nowrap;
+    }
+    .tag.good{border-color: rgba(34,197,94,.45); background: rgba(34,197,94,.10)}
+    .tag.warn{border-color: rgba(245,158,11,.45); background: rgba(245,158,11,.10)}
+    .tag.bad{border-color: rgba(239,68,68,.45); background: rgba(239,68,68,.10)}
+    .hide{display:none !important}
+    .charts{display:grid; gap:12px; grid-template-columns: repeat(12, 1fr)}
+    .chartCard{grid-column: span 6; border:1px solid var(--line); border-radius:16px; background: rgba(255,255,255,.03); padding:12px}
+    canvas{width:100%; height:220px; display:block}
+    .footerNote{margin:22px auto 0; max-width:1200px; color: rgba(233,238,247,.45); font-size:12px; text-align:center; padding:16px}
+    @media (max-width: 980px){
+      .kpis{grid-template-columns: repeat(2, 1fr)}
+      .chartCard{grid-column: span 12}
+      .col-3,.col-4,.col-6,.col-8{grid-column: span 12}
+    }
+
+    /* Modal */
+    .modalBack{position:fixed; inset:0; background: rgba(0,0,0,.55); display:none; align-items:center; justify-content:center; padding:18px; z-index:999}
+    .modal{width:min(820px, 100%); background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03)); border:1px solid var(--line); border-radius: 22px; box-shadow: 0 25px 60px rgba(0,0,0,.5); overflow:hidden}
+    .modal .hd{padding:14px 16px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px}
+    .modal .bd{padding:14px 16px}
+  
+/* ===== Mobile improvements (v5) ===== */
+.tableWrap{
+  width:100%;
+  overflow-x:auto;
+  -webkit-overflow-scrolling:touch;
+  border-radius: 16px;
+}
+.tableWrap table{min-width: 720px;}
+/* Make header nav usable on small screens */
+.nav{
+  gap:6px !important;
+}
+.nav .btn{
+  padding:10px 12px !important;
+  font-size:14px !important;
+  border-radius: 14px !important;
+}
+/* Reduce truncation and improve touch targets */
+@media (max-width: 520px){
+  .wrap{padding:12px 12px !important;}
+  main{padding:12px !important;}
+  .topbar{gap:10px !important; align-items:flex-start !important;}
+  .nav{justify-content:flex-start !important;}
+  .pill{display:none !important;}
+  .kpis{grid-template-columns: repeat(2, 1fr) !important;}
+  th, td{padding:12px 12px !important; font-size:14px !important;}
+  th{font-size:12px !important;}
+  .modal{width:100% !important; border-radius:18px !important;}
+  .modal .bd{max-height:70vh; overflow:auto;}
+  input, select, textarea{
+    padding:12px 12px !important;
+    font-size:16px !important; /* prevents iOS zoom */
+    border-radius:14px !important;
+  }
+}
+
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand"><span class="dot"></span> Finance Tracker <span class="muted" style="font-weight:900">v3</span></div>
+      <div class="nav">
+        <button class="btn" data-view="dash">Dashboard</button>
+        <button class="btn" data-view="fixos">Gastos Fixos</button>
+        <button class="btn" data-view="parcelas">Parcelamentos</button>
+        <button class="btn" data-view="variaveis">Gastos Variáveis</button>
+        <button class="btn" data-view="config">Config</button>
+        <span class="pill" id="pillMonth">Mês: —</span>
+        <button class="btn primary" id="btnBackup">Backup JSON</button>
+        <button class="btn" id="btnRestore">Restore JSON</button>
+        <input class="hide" type="file" id="restoreFile" accept="application/json"/>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="grid">
+
+    <!-- Dashboard -->
+    <section class="card" id="view-dash">
+      <div class="hd">
+        <h2>Dashboard</h2>
+        <div class="row" style="flex:1; justify-content:flex-end">
+          <div style="min-width:190px">
+            <label>Filtro: Método</label>
+            <select id="filterMethod"></select>
+          </div>
+          <div style="min-width:190px">
+            <label>Filtro: Tipo</label>
+            <select id="filterKind"></select>
+          </div>
+          <div style="min-width:220px">
+            <label>Filtro: Categoria</label>
+            <select id="filterCategory"></select>
+          </div>
+        </div>
+      </div>
+      <div class="bd">
+        <div class="kpis">
+          <div class="kpi">
+            <div class="label">Renda líquida</div>
+            <div class="val" id="kpiIncome">—</div>
+          </div>
+          <div class="kpi">
+            <div class="label">Meta de investimento</div>
+            <div class="val" id="kpiInvest">—</div>
+          </div>
+          <div class="kpi">
+            <div class="label">Gasto total (filtros)</div>
+            <div class="val" id="kpiSpent">—</div>
+          </div>
+          <div class="kpi">
+            <div class="label">Sobra (após investir)</div>
+            <div class="val" id="kpiLeft">—</div>
+          </div>
+        </div>
+
+        <div style="height:12px"></div>
+
+        <div class="charts">
+          <div class="chartCard">
+            <div class="row" style="justify-content:space-between">
+              <div style="font-weight:900">Gasto por categoria</div>
+              <div class="muted" style="font-size:12px;font-weight:800">mês</div>
+            </div>
+            <canvas id="chartCat" height="220"></canvas>
+          </div>
+          <div class="chartCard">
+            <div class="row" style="justify-content:space-between">
+              <div style="font-weight:900">Evolução diária</div>
+              <div class="muted" style="font-size:12px;font-weight:800">variáveis</div>
+            </div>
+            <canvas id="chartDaily" height="220"></canvas>
+          </div>
+        </div>
+
+        <div style="height:12px"></div>
+
+        <div class="card" style="box-shadow:none">
+          <div class="hd">
+            <h2>Orçamento vs gasto por categoria</h2>
+            <div class="muted" style="font-size:12px;font-weight:800">aplica os filtros</div>
+          </div>
+          <div class="bd">
+            <table>
+              <thead>
+                <tr>
+                  <th>Categoria</th>
+                  <th>Orçamento</th>
+                  <th>Gasto</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyCat"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div style="height:12px"></div>
+
+        <div class="charts">
+          <div class="chartCard">
+            <div class="row" style="justify-content:space-between">
+              <div style="font-weight:900">Gasto por método</div>
+              <div class="muted" style="font-size:12px;font-weight:800">mês</div>
+            </div>
+            <canvas id="chartPay" height="220"></canvas>
+          </div>
+          <div class="chartCard">
+            <div style="font-weight:900">Resumo do cartão (mês)</div>
+            <div class="muted" style="font-size:12px;font-weight:800; margin-top:6px" id="cardSummary">—</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Fixos -->
+    <section class="card hide" id="view-fixos">
+      <div class="hd">
+        <h2>Gastos Fixos (recorrentes)</h2>
+        <button class="btn primary" onclick="openAdd('fixo')">+ Novo fixo</button>
+      </div>
+      <div class="bd">
+        <table>
+          <thead>
+            <tr>
+              <th>Nome</th><th>Categoria</th><th>Dia</th><th>Método</th><th>Valor</th><th>Ativo</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyFixos"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Parcelas -->
+    <section class="card hide" id="view-parcelas">
+      <div class="hd">
+        <h2>Compras Parceladas</h2>
+        <button class="btn primary" onclick="openAdd('parcela')">+ Nova compra</button>
+      </div>
+      <div class="bd">
+        <table>
+          <thead>
+            <tr>
+              <th>Descrição</th><th>Categoria</th><th>Início</th><th>Parcela</th><th>Método</th><th>Valor no mês</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyParcelas"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Variáveis -->
+    <section class="card hide" id="view-variaveis">
+      <div class="hd">
+        <h2>Gastos Variáveis (lançamentos)</h2>
+        <button class="btn primary" onclick="openAdd('var')">+ Novo gasto</button>
+      </div>
+      <div class="bd">
+        <table>
+          <thead>
+            <tr>
+              <th>Data</th><th>Descrição</th><th>Categoria</th><th>Método</th><th>Valor</th><th>Tipo</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyVars"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Config -->
+    <section class="card hide" id="view-config">
+      <div class="hd">
+        <h2>Configuração</h2>
+        <button class="btn primary" onclick="saveConfig()">Guardar</button>
+      </div>
+      <div class="bd">
+        <div class="form">
+          <div class="col-3">
+            <label>Mês (1-12)</label>
+            <input id="cfgMonth" type="number" min="1" max="12" />
+          </div>
+          <div class="col-3">
+            <label>Ano</label>
+            <input id="cfgYear" type="number" min="2000" max="2100" />
+          </div>
+          <div class="col-3">
+            <label>Moeda</label>
+            <input id="cfgCurrency" type="text" placeholder="€" />
+          </div>
+          <div class="col-3">
+            <label>Renda líquida</label>
+            <input id="cfgIncome" type="number" step="0.01" />
+          </div>
+
+          <div class="col-6">
+            <label>Meta de investimento (valor fixo)</label>
+            <input id="cfgInvestAmount" type="number" step="0.01" placeholder="1500" />
+          </div>
+
+          <div class="col-6">
+            <label>Categorias (separadas por vírgula)</label>
+            <input id="cfgCats" type="text" placeholder="Moradia, Alimentação, Transporte..." />
+          </div>
+
+          <div class="col-12">
+            <div class="muted" style="font-size:12px; font-weight:900; margin:6px 0 10px">Orçamento por categoria</div>
+            <div id="budgetGrid" class="form"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="footerNote">
+    Confidential Information — for internal use only. (Created by: Matheus Pavani)
+  </div>
+</main>
+
+<!-- Modal -->
+<div class="modalBack" id="modalBack" onclick="closeModal(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="hd">
+      <div style="font-weight:900" id="modalTitle">—</div>
+      <div class="row">
+        <button class="btn danger" id="btnDelete" onclick="delItem()">Eliminar</button>
+        <button class="btn" onclick="hideModal()">Fechar</button>
+        <button class="btn primary" onclick="saveModal()">Guardar</button>
+      </div>
+    </div>
+    <div class="bd">
+      <div id="modalBody"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =========================
+   Storage + helpers
+========================= */
+const KEY = "financeTracker_v1";
+
+/* If you opened the imported HTML earlier, your data is already stored under KEY.
+   If not, we seed with a safe default. */
+const DEFAULT_DB = {
+  config:{
+    month: (new Date()).getMonth()+1,
+    year: (new Date()).getFullYear(),
+    currency:"€",
+    income: 0,
+    investAmount: 1500.00,
+    categories:["Moradia","Alimentação","Transporte","Saúde","Lazer","Assinaturas","Outros"],
+    budgets:{}
+  },
+  fixos:[],
+  parcelas:[],
+  vars:[]
+};
+
+const $ = (id) => document.getElementById(id);
+function uid(){ return Math.random().toString(16).slice(2) + Date.now().toString(16); }
+
+function load(){
+  const raw = localStorage.getItem(KEY);
+  if(raw){
+    try { return JSON.parse(raw); } catch(e){}
+  }
+  return JSON.parse(JSON.stringify(DEFAULT_DB));
+}
+function saveDB(db){ localStorage.setItem(KEY, JSON.stringify(db)); }
+let DB = load();
+
+/* Ensure new fields exist */
+DB.config = DB.config || {};
+if(DB.config.investAmount === undefined || DB.config.investAmount === null || DB.config.investAmount === ""){
+  DB.config.investAmount = 1500.00;
+}
+DB.fixos = DB.fixos || [];
+DB.parcelas = DB.parcelas || [];
+DB.vars = DB.vars || [];
+saveDB(DB);
+
+/* currency format */
+function fmt(v){
+  const c = (DB.config.currency || "€").trim() || "€";
+  const num = Number(v || 0);
+  return `${c} ${num.toFixed(2)}`;
+}
+function monthKey(){
+  const m = String(DB.config.month).padStart(2,"0");
+  return `${DB.config.year}-${m}`;
+}
+function escapeHtml(s){
+  return String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+}
+function clampInt(v,min,max){
+  const n=parseInt(v,10);
+  if(Number.isNaN(n)) return min;
+  return Math.min(max, Math.max(min, n));
+}
+
+/* =========================
+   Navigation
+========================= */
+document.querySelectorAll("[data-view]").forEach(b=>{
+  b.addEventListener("click", ()=> showView(b.dataset.view));
+});
+function showView(name){
+  ["dash","fixos","parcelas","variaveis","config"].forEach(v=>{
+    $("view-"+v).classList.toggle("hide", v !== name);
+  });
+  render();
+}
+
+/* =========================
+   Filters (dashboard)
+========================= */
+function setSelectOptions(sel, opts, selected){
+  sel.innerHTML = "";
+  for(const o of opts){
+    const opt = document.createElement("option");
+    opt.value = o.value;
+    opt.textContent = o.label;
+    if(o.value === selected) opt.selected = true;
+    sel.appendChild(opt);
+  }
+}
+function initFilters(){
+  const methodSel = $("filterMethod");
+  const kindSel = $("filterKind");
+  const catSel = $("filterCategory");
+
+  const cats = DB.config.categories || [];
+  setSelectOptions(methodSel, [
+    {value:"", label:"Todos métodos"},
+    {value:"Cartão de crédito", label:"Cartão de crédito"},
+    {value:"Débito automático", label:"Débito automático"},
+    {value:"Outro", label:"Outro"},
+  ], methodSel.value || "");
+
+  setSelectOptions(kindSel, [
+    {value:"", label:"Todos tipos"},
+    {value:"Essencial", label:"Essencial"},
+    {value:"Discricionário", label:"Discricionário"},
+  ], kindSel.value || "");
+
+  const catOpts = [{value:"", label:"Todas categorias"}].concat(
+    cats.map(c=>({value:c,label:c}))
+  );
+  setSelectOptions(catSel, catOpts, catSel.value || "");
+
+  methodSel.onchange = render;
+  kindSel.onchange = render;
+  catSel.onchange = render;
+}
+
+/* =========================
+   Config UI
+========================= */
+function renderConfig(){
+  $("cfgMonth").value = DB.config.month;
+  $("cfgYear").value = DB.config.year;
+  $("cfgCurrency").value = DB.config.currency || "€";
+  $("cfgIncome").value = Number(DB.config.income || 0);
+  $("cfgInvestAmount").value = Number(DB.config.investAmount || 1500);
+
+  $("cfgCats").value = (DB.config.categories || []).join(", ");
+
+  // budget grid
+  const grid = $("budgetGrid");
+  grid.innerHTML = "";
+  (DB.config.categories || []).forEach(cat=>{
+    const wrap = document.createElement("div");
+    wrap.className = "col-3";
+    wrap.innerHTML = `
+      <label>Orçamento — ${escapeHtml(cat)}</label>
+      <input data-bcat="${escapeHtml(cat)}" type="number" step="0.01" value="${Number(DB.config.budgets?.[cat] || 0)}" />
+    `;
+    grid.appendChild(wrap);
+  });
+}
+
+function saveConfig(){
+  DB.config.month = clampInt($("cfgMonth").value,1,12);
+  DB.config.year = clampInt($("cfgYear").value,2000,2100);
+  DB.config.currency = ($("cfgCurrency").value || "€").trim() || "€";
+  DB.config.income = Number($("cfgIncome").value || 0);
+  DB.config.investAmount = Number($("cfgInvestAmount").value || 0);
+
+  const cats = ($("cfgCats").value || "")
+    .split(",").map(s=>s.trim()).filter(Boolean);
+  if(cats.length) DB.config.categories = cats;
+
+  DB.config.budgets = DB.config.budgets || {};
+  document.querySelectorAll("#budgetGrid input[data-bcat]").forEach(inp=>{
+    DB.config.budgets[inp.dataset.bcat] = Number(inp.value || 0);
+  });
+
+  saveDB(DB);
+  initFilters();
+  render();
+  showView("dash");
+}
+
+/* =========================
+   Data helpers
+========================= */
+function isSameMonth(dateStr){
+  if(!dateStr) return false;
+  return String(dateStr).slice(0,7) === monthKey();
+}
+function normaliseMethod(m){
+  const s = String(m||"Outro").trim();
+  if(!s) return "Outro";
+  // accept older values:
+  if(s.toLowerCase().startsWith("cart")) return "Cartão de crédito";
+  if(s.toLowerCase().startsWith("débi") || s.toLowerCase().startsWith("debi")) return "Débito automático";
+  if(s === "Cartão") return "Cartão de crédito";
+  if(s === "Débito") return "Débito automático";
+  return s;
+}
+function applyFiltersToItem(item, type){
+  const fM = $("filterMethod")?.value || "";
+  const fK = $("filterKind")?.value || "";
+  const fC = $("filterCategory")?.value || "";
+
+  const method = normaliseMethod(item.method);
+  const cat = item.category || item.cat || "Outros";
+  const kind = item.kind || "";
+
+  if(fM && method !== fM) return false;
+  if(fC && cat !== fC) return false;
+
+  // kind only meaningful for vars (and optionally we can ignore for others)
+  if(fK){
+    if(type === "var"){
+      if(kind !== fK) return false;
+    } else {
+      // if user filters kind, we exclude non-vars from "spent filtered"
+      return false;
+    }
+  }
+  return true;
+}
+
+function parcelaCaiNoMes(p){
+  const mk = monthKey();
+  const [Y,M] = mk.split("-").map(Number);
+  const monthIndex = Y*12 + (M-1);
+  const start = p.start;
+  if(!start) return false;
+  const [sy, sm] = String(start).split("-").map(Number);
+  const startIndex = sy*12 + (sm-1);
+  const n = Number(p.installments||0) || 1;
+  return monthIndex >= startIndex && monthIndex < startIndex + n;
+}
+function parcelaValorNoMes(p){
+  if(!parcelaCaiNoMes(p)) return 0;
+  const per = Number(p.total||0) / (Number(p.installments||0) || 1);
+  return per;
+}
+
+/* =========================
+   Totals (with filters)
+========================= */
+function sumFixosFiltered(){
+  return DB.fixos
+    .filter(x=>x.active)
+    .map(x=>({ ...x, method: normaliseMethod(x.method)}))
+    .filter(x=>applyFiltersToItem(x, "fixo"))
+    .reduce((a,x)=> a + Number(x.value||0), 0);
+}
+function sumVarsFiltered(){
+  return DB.vars
+    .filter(x=>isSameMonth(x.date))
+    .map(x=>({ ...x, method: normaliseMethod(x.method)}))
+    .filter(x=>applyFiltersToItem(x, "var"))
+    .reduce((a,x)=> a + Number(x.value||0), 0);
+}
+function sumParcelasFiltered(){
+  return DB.parcelas
+    .map(p=>({ ...p, method: normaliseMethod(p.method)}))
+    .filter(p=>applyFiltersToItem(p, "parcela"))
+    .reduce((a,p)=> a + parcelaValorNoMes(p), 0);
+}
+
+function totalsByCategoryFiltered(){
+  const cats = DB.config.categories || [];
+  const out = {};
+  cats.forEach(c=> out[c]=0);
+
+  DB.fixos.filter(x=>x.active).forEach(x=>{
+    const item = { ...x, method: normaliseMethod(x.method) };
+    if(!applyFiltersToItem(item,"fixo")) return;
+    out[item.category] = (out[item.category]||0) + Number(item.value||0);
+  });
+
+  DB.vars.filter(x=>isSameMonth(x.date)).forEach(x=>{
+    const item = { ...x, method: normaliseMethod(x.method) };
+    if(!applyFiltersToItem(item,"var")) return;
+    out[item.category] = (out[item.category]||0) + Number(item.value||0);
+  });
+
+  DB.parcelas.forEach(p=>{
+    const item = { ...p, method: normaliseMethod(p.method) };
+    if(!applyFiltersToItem(item,"parcela")) return;
+    const v = parcelaValorNoMes(item);
+    if(v<=0) return;
+    out[item.category] = (out[item.category]||0) + v;
+  });
+
+  return out;
+}
+
+function totalsByMethodThisMonth(){
+  const pm = { "Cartão de crédito":0, "Débito automático":0, "Outro":0 };
+  // note: method totals ignore Kind filter (otherwise strange); but DO respect Category filter if set
+  const fC = $("filterCategory")?.value || "";
+
+  DB.fixos.filter(x=>x.active).forEach(x=>{
+    const m = normaliseMethod(x.method);
+    if(fC && x.category !== fC) return;
+    pm[m] = (pm[m]||0) + Number(x.value||0);
+  });
+
+  DB.vars.filter(x=>isSameMonth(x.date)).forEach(x=>{
+    const m = normaliseMethod(x.method);
+    if(fC && x.category !== fC) return;
+    // respect Kind filter if chosen
+    const fK = $("filterKind")?.value || "";
+    if(fK && x.kind !== fK) return;
+    pm[m] = (pm[m]||0) + Number(x.value||0);
+  });
+
+  DB.parcelas.forEach(p=>{
+    const m = normaliseMethod(p.method);
+    if(fC && p.category !== fC) return;
+    pm[m] = (pm[m]||0) + parcelaValorNoMes(p);
+  });
+
+  return pm;
+}
+
+/* =========================
+   Simple charts (Canvas)
+   (No fixed colors; we rely on strokes & neutral fills)
+========================= */
+function prepCanvas(c){
+  const ctx = c.getContext("2d");
+  const dpr = window.devicePixelRatio || 1;
+  const rect = c.getBoundingClientRect();
+  const h = Number(c.getAttribute("height") || rect.height || 220);
+  c.width = Math.max(10, Math.floor(rect.width * dpr));
+  c.height = Math.max(10, Math.floor(h * dpr));
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,rect.width,h);
+  ctx.lineWidth = 2;
+  ctx.font = "12px " + getComputedStyle(document.body).fontFamily;
+  ctx.fillStyle = "rgba(233,238,247,.9)";
+  ctx.strokeStyle = "rgba(233,238,247,.55)";
+  return {ctx, w: rect.width, h};
+}
+
+function drawBars(canvas, labels, values){
+  const {ctx,w,h} = prepCanvas(canvas);
+  const pad = 26;
+  const max = Math.max(1, ...values);
+  const barW = (w - pad*2) / Math.max(1, values.length);
+  // axis line
+  ctx.strokeStyle = "rgba(233,238,247,.22)";
+  ctx.beginPath();
+  ctx.moveTo(pad, h-pad);
+  ctx.lineTo(w-pad, h-pad);
+  ctx.stroke();
+
+  values.forEach((v,i)=>{
+    const x = pad + i*barW + 6;
+    const bh = (h - pad*2) * (v/max);
+    const y = (h - pad) - bh;
+    ctx.fillStyle = "rgba(233,238,247,.18)";
+    ctx.fillRect(x, y, Math.max(4, barW-12), bh);
+    ctx.strokeStyle = "rgba(233,238,247,.45)";
+    ctx.strokeRect(x, y, Math.max(4, barW-12), bh);
+    // label
+    ctx.fillStyle = "rgba(233,238,247,.75)";
+    const t = labels[i].length>10 ? labels[i].slice(0,10)+"…" : labels[i];
+    ctx.fillText(t, x, h-8);
+  });
+}
+
+function drawLine(canvas, points){
+  const {ctx,w,h} = prepCanvas(canvas);
+  const pad = 26;
+  const xs = points.map(p=>p.x);
+  const ys = points.map(p=>p.y);
+  const maxY = Math.max(1, ...ys);
+  const minY = 0;
+
+  // axis
+  ctx.strokeStyle = "rgba(233,238,247,.22)";
+  ctx.beginPath();
+  ctx.moveTo(pad, h-pad);
+  ctx.lineTo(w-pad, h-pad);
+  ctx.stroke();
+
+  if(points.length===0){
+    ctx.fillStyle="rgba(233,238,247,.55)";
+    ctx.fillText("Sem dados para o filtro atual.", pad, pad+10);
+    return;
+  }
+
+  const xStep = (w - pad*2) / Math.max(1, points.length-1);
+  ctx.strokeStyle = "rgba(233,238,247,.55)";
+  ctx.beginPath();
+  points.forEach((p,i)=>{
+    const x = pad + i*xStep;
+    const y = (h-pad) - ((p.y-minY)/(maxY-minY))*(h-pad*2);
+    if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+  });
+  ctx.stroke();
+  // dots
+  ctx.fillStyle = "rgba(233,238,247,.75)";
+  points.forEach((p,i)=>{
+    const x = pad + i*xStep;
+    const y = (h-pad) - ((p.y-minY)/(maxY-minY))*(h-pad*2);
+    ctx.beginPath();
+    ctx.arc(x,y,3,0,Math.PI*2);
+    ctx.fill();
+  });
+}
+
+function drawDonut(canvas, labels, values){
+  const {ctx,w,h} = prepCanvas(canvas);
+  const cx = w/2, cy = h/2;
+  const r = Math.min(w,h)*0.33;
+  const total = values.reduce((a,b)=>a+b,0) || 1;
+  let ang = -Math.PI/2;
+
+  values.forEach((v,i)=>{
+    const a2 = ang + (v/total)*Math.PI*2;
+    ctx.beginPath();
+    ctx.moveTo(cx,cy);
+    ctx.arc(cx,cy,r,ang,a2);
+    ctx.closePath();
+    ctx.fillStyle = `rgba(233,238,247,${0.10 + (i%6)*0.05})`;
+    ctx.fill();
+    ctx.strokeStyle = "rgba(233,238,247,.35)";
+    ctx.stroke();
+    ang = a2;
+  });
+
+  // hole
+  ctx.beginPath();
+  ctx.arc(cx,cy,r*0.62,0,Math.PI*2);
+  ctx.fillStyle = "rgba(11,18,32,1)";
+  ctx.fill();
+
+  // legend
+  ctx.fillStyle="rgba(233,238,247,.75)";
+  const lx = 12, ly = 18;
+  labels.forEach((lab,i)=>{
+    ctx.fillText(`${lab}: ${fmt(values[i])}`, lx, ly + i*16);
+  });
+}
+
+/* =========================
+   Render
+========================= */
+function render(){
+  $("pillMonth").textContent = `Mês: ${monthKey()}`;
+  renderConfig();
+  initFilters();
+
+  // FIXOS table
+  $("tbodyFixos").innerHTML = DB.fixos.map(x=>{
+    const m = normaliseMethod(x.method);
+    return `
+      <tr onclick="openEdit('fixo','${x.id}')">
+        <td>${escapeHtml(x.name||"")}</td>
+        <td>${escapeHtml(x.category||"")}</td>
+        <td>${escapeHtml(String(x.day||""))}</td>
+        <td>${escapeHtml(m)}</td>
+        <td>${fmt(x.value)}</td>
+        <td>${x.active ? '<span class="tag good">Sim</span>' : '<span class="tag">Não</span>'}</td>
+      </tr>
+    `;
+  }).join("") || `<tr><td colspan="6" class="muted">Sem registros.</td></tr>`;
+
+  // PARCELAS table
+  $("tbodyParcelas").innerHTML = DB.parcelas.map(p=>{
+    const per = Number(p.total||0) / (Number(p.installments||0) || 1);
+    const inMonth = parcelaCaiNoMes(p);
+    const m = normaliseMethod(p.method);
+    return `
+      <tr onclick="openEdit('parcela','${p.id}')">
+        <td>${escapeHtml(p.desc||"")}</td>
+        <td>${escapeHtml(p.category||"")}</td>
+        <td>${escapeHtml(p.start||"")}</td>
+        <td>${escapeHtml(`${p.installments||""}x`)}</td>
+        <td>${escapeHtml(m)}</td>
+        <td>${inMonth ? fmt(per) : '<span class="muted">—</span>'}</td>
+      </tr>
+    `;
+  }).join("") || `<tr><td colspan="6" class="muted">Sem registros.</td></tr>`;
+
+  // VARS table
+  $("tbodyVars").innerHTML = DB.vars
+    .filter(x=>isSameMonth(x.date))
+    .sort((a,b)=> (String(b.date||"")).localeCompare(String(a.date||"")))
+    .map(x=>{
+      const m = normaliseMethod(x.method);
+      return `
+        <tr onclick="openEdit('var','${x.id}')">
+          <td>${escapeHtml(x.date||"")}</td>
+          <td>${escapeHtml(x.desc||"")}</td>
+          <td>${escapeHtml(x.category||"")}</td>
+          <td>${escapeHtml(m)}</td>
+          <td>${fmt(x.value)}</td>
+          <td>${x.kind === "Essencial" ? '<span class="tag good">Essencial</span>' : '<span class="tag warn">Discricionário</span>'}</td>
+        </tr>
+      `;
+    }).join("") || `<tr><td colspan="6" class="muted">Sem registros neste mês.</td></tr>`;
+
+  // KPI (FIXED bug: define investTarget BEFORE using it)
+  const income = Number(DB.config.income||0);
+  const investTarget = Number(DB.config.investAmount || 0);
+  const spentFiltered = sumFixosFiltered() + sumVarsFiltered() + sumParcelasFiltered();
+  const leftAfterInvest = (income - investTarget) - spentFiltered;
+
+  $("kpiIncome").textContent = fmt(income);
+  $("kpiInvest").textContent = fmt(investTarget);
+  $("kpiSpent").textContent = fmt(spentFiltered);
+  $("kpiLeft").textContent = fmt(leftAfterInvest);
+
+  // Categories table (filtered)
+  const byCat = totalsByCategoryFiltered();
+  const cats = DB.config.categories || Object.keys(byCat);
+  $("tbodyCat").innerHTML = cats.map(cat=>{
+    const budget = Number(DB.config.budgets?.[cat] || 0);
+    const spentCat = Number(byCat[cat] || 0);
+    let tag = '<span class="tag">OK</span>';
+    if(budget > 0 && spentCat > budget) tag = '<span class="tag bad">Acima</span>';
+    else if(budget > 0 && spentCat > budget*0.85) tag = '<span class="tag warn">Atenção</span>';
+    else if(budget > 0) tag = '<span class="tag good">Dentro</span>';
+    return `
+      <tr>
+        <td>${escapeHtml(cat)}</td>
+        <td>${budget ? fmt(budget) : '<span class="muted">—</span>'}</td>
+        <td>${fmt(spentCat)}</td>
+        <td>${tag}</td>
+      </tr>
+    `;
+  }).join("");
+
+  // Charts (filtered)
+  const catLabels = cats.slice(0,12);
+  const catValues = catLabels.map(c=> Number(byCat[c]||0));
+  drawBars($("chartCat"), catLabels, catValues);
+
+  // daily line from vars (filtered by method/kind/category)
+  const varsFiltered = DB.vars
+    .filter(x=>isSameMonth(x.date))
+    .map(x=>({ ...x, method: normaliseMethod(x.method) }))
+    .filter(x=>applyFiltersToItem(x,"var"));
+
+  const dailyMap = {};
+  varsFiltered.forEach(v=>{
+    const d = String(v.date||"");
+    dailyMap[d] = (dailyMap[d]||0) + Number(v.value||0);
+  });
+  const days = Object.keys(dailyMap).sort();
+  const points = days.map((d,i)=>({x:i, y: dailyMap[d]}));
+  drawLine($("chartDaily"), points);
+
+  // payment donut (not method-filtered, but category/kind-filtered)
+  const pm = totalsByMethodThisMonth();
+  const labels = ["Cartão de crédito","Débito automático","Outro"];
+  const vals = labels.map(l=> Number(pm[l]||0));
+  drawDonut($("chartPay"), labels, vals);
+
+  const cardTotal = Number(pm["Cartão de crédito"]||0);
+  const debitTotal = Number(pm["Débito automático"]||0);
+  $("cardSummary").textContent = `Cartão: ${fmt(cardTotal)} • Débito automático: ${fmt(debitTotal)} • Outros: ${fmt(Number(pm["Outro"]||0))}`;
+}
+
+/* =========================
+   Modal CRUD
+========================= */
+let MODAL = { type:null, id:null };
+
+function openAdd(type){
+  MODAL = {type, id:null};
+  $("btnDelete").classList.add("hide");
+  $("modalTitle").textContent =
+    type === "fixo" ? "Novo gasto fixo" :
+    type === "parcela" ? "Nova compra parcelada" : "Novo gasto variável";
+  $("modalBody").innerHTML = buildForm(type, {});
+  showModal();
+}
+
+function openEdit(type, id){
+  const item = getItem(type, id);
+  MODAL = {type, id};
+  $("btnDelete").classList.remove("hide");
+  $("modalTitle").textContent = "Editar";
+  $("modalBody").innerHTML = buildForm(type, item);
+  showModal();
+}
+
+function getItem(type,id){
+  const arr = type==="fixo" ? DB.fixos : type==="parcela" ? DB.parcelas : DB.vars;
+  return arr.find(x=>x.id===id) || {};
+}
+
+function buildMethodSelect(current){
+  const m = normaliseMethod(current);
+  return `
+    <label>Método de pagamento</label>
+    <select id="m_method">
+      <option value="Cartão de crédito" ${m==="Cartão de crédito"?'selected':''}>Cartão de crédito</option>
+      <option value="Débito automático" ${m==="Débito automático"?'selected':''}>Débito automático</option>
+      <option value="Outro" ${m==="Outro"?'selected':''}>Outro</option>
+    </select>
+  `;
+}
+
+function buildForm(type, item){
+  const cats = DB.config.categories || [];
+  const optCats = cats.map(c=>`<option ${item.category===c?'selected':''} value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+  if(type==="fixo"){
+    return `
+      <div class="form">
+        <div class="col-6"><label>Nome</label><input id="m_name" value="${escapeHtml(item.name||"")}" /></div>
+        <div class="col-6"><label>Categoria</label><select id="m_cat">${optCats}</select></div>
+        <div class="col-3"><label>Dia do mês</label><input id="m_day" type="number" min="1" max="31" value="${Number(item.day||1)}" /></div>
+        <div class="col-3"><label>Valor</label><input id="m_value" type="number" step="0.01" value="${Number(item.value||0)}" /></div>
+        <div class="col-3">${buildMethodSelect(item.method)}</div>
+        <div class="col-3"><label>Ativo</label>
+          <select id="m_active">
+            <option value="Sim" ${item.active?'selected':''}>Sim</option>
+            <option value="Não" ${!item.active?'selected':''}>Não</option>
+          </select>
+        </div>
+      </div>
+    `;
+  }
+  if(type==="parcela"){
+    return `
+      <div class="form">
+        <div class="col-6"><label>Descrição</label><textarea id="m_desc">${escapeHtml(item.desc||"")}</textarea></div>
+        <div class="col-6"><label>Categoria</label><select id="m_cat">${optCats}</select></div>
+        <div class="col-4"><label>Total da compra</label><input id="m_total" type="number" step="0.01" value="${Number(item.total||0)}" /></div>
+        <div class="col-4"><label>Nº de parcelas</label><input id="m_inst" type="number" min="1" value="${Number(item.installments||1)}" /></div>
+        <div class="col-4"><label>Mês de início (YYYY-MM)</label><input id="m_start" placeholder="2026-01" value="${escapeHtml(item.start||"")}" /></div>
+        <div class="col-6">${buildMethodSelect(item.method)}</div>
+        <div class="col-6 muted" style="font-size:12px;font-weight:900">O sistema calcula automaticamente quanto cai no mês selecionado.</div>
+      </div>
+    `;
+  }
+  // var
+  return `
+    <div class="form">
+      <div class="col-4"><label>Data</label><input id="m_date" type="date" value="${escapeHtml(item.date||"")}" /></div>
+      <div class="col-8"><label>Descrição</label><textarea id="m_desc">${escapeHtml(item.desc||"")}</textarea></div>
+      <div class="col-6"><label>Categoria</label><select id="m_cat">${optCats}</select></div>
+      <div class="col-3"><label>Valor</label><input id="m_value" type="number" step="0.01" value="${Number(item.value||0)}" /></div>
+      <div class="col-3"><label>Tipo</label>
+        <select id="m_kind">
+          <option ${item.kind==="Essencial"?'selected':''} value="Essencial">Essencial</option>
+          <option ${item.kind!=="Essencial"?'selected':''} value="Discricionário">Discricionário</option>
+        </select>
+      </div>
+      <div class="col-6">${buildMethodSelect(item.method)}</div>
+      <div class="col-6 muted" style="font-size:12px;font-weight:900">Dica: use "Débito automático" para contas recorrentes e "Cartão" para o fechamento do mês.</div>
+    </div>
+  `;
+}
+
+function saveModal(){
+  const t = MODAL.type;
+  if(t==="fixo"){
+    const obj = {
+      id: MODAL.id || uid(),
+      name: $("m_name").value.trim() || "Sem nome",
+      category: $("m_cat").value,
+      day: clampInt($("m_day").value,1,31),
+      value: Number($("m_value").value || 0),
+      method: $("m_method").value,
+      active: $("m_active").value === "Sim"
+    };
+    upsert("fixo", obj);
+  } else if(t==="parcela"){
+    const obj = {
+      id: MODAL.id || uid(),
+      desc: $("m_desc").value.trim() || "Sem descrição",
+      category: $("m_cat").value,
+      total: Number($("m_total").value || 0),
+      installments: clampInt($("m_inst").value,1,360),
+      start: $("m_start").value.trim(),
+      method: $("m_method").value
+    };
+    upsert("parcela", obj);
+  } else {
+    const obj = {
+      id: MODAL.id || uid(),
+      date: $("m_date").value,
+      desc: $("m_desc").value.trim() || "Sem descrição",
+      category: $("m_cat").value,
+      value: Number($("m_value").value || 0),
+      kind: $("m_kind").value,
+      method: $("m_method").value
+    };
+    upsert("var", obj);
+  }
+  saveDB(DB);
+  hideModal();
+  render();
+}
+
+function upsert(type, obj){
+  const arr = type==="fixo" ? DB.fixos : type==="parcela" ? DB.parcelas : DB.vars;
+  const idx = arr.findIndex(x=>x.id===obj.id);
+  if(idx>=0) arr[idx]=obj; else arr.push(obj);
+}
+
+function delItem(){
+  const t = MODAL.type;
+  const id = MODAL.id;
+  if(!id) return;
+  const arrName = t==="fixo" ? "fixos" : t==="parcela" ? "parcelas" : "vars";
+  DB[arrName] = DB[arrName].filter(x=>x.id!==id);
+  saveDB(DB);
+  hideModal();
+  render();
+}
+
+function showModal(){ $("modalBack").style.display="flex"; }
+function hideModal(){ $("modalBack").style.display="none"; }
+function closeModal(e){ if(e.target.id==="modalBack") hideModal(); }
+
+/* =========================
+   Backup / Restore
+========================= */
+$("btnBackup").addEventListener("click", ()=>{
+  const blob = new Blob([JSON.stringify(DB,null,2)], {type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `FinanceTracker_${monthKey()}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+
+$("btnRestore").addEventListener("click", ()=> $("restoreFile").click());
+$("restoreFile").addEventListener("change", async (ev)=>{
+  const file = ev.target.files?.[0];
+  if(!file) return;
+  const txt = await file.text();
+  try{
+    DB = JSON.parse(txt);
+    // ensure new fields
+    DB.config = DB.config || {};
+    if(DB.config.investAmount === undefined || DB.config.investAmount === null) DB.config.investAmount = 1500.00;
+    saveDB(DB);
+    initFilters();
+    render();
+    showView("dash");
+  }catch(e){
+    alert("JSON inválido.");
+  }
+  ev.target.value = "";
+});
+
+/* init */
+render();
+showView("dash");
+</script>
+</body>
+</html>
